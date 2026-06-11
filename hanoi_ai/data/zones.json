@@ -1,0 +1,578 @@
+{
+  "meta": {
+    "version": 1,
+    "city": "Hà Nội",
+    "description": "Cơ sở dữ liệu mở — thêm zone mới vào mảng zones và chạy lại app"
+  },
+  "districts": {
+    "Hoàn Kiếm": {
+      "green_coverage_pct": 11,
+      "park_area_per_capita": 2.8,
+      "pm25": 48,
+      "heat_risk": "rất cao"
+    },
+    "Hai Bà Trưng": {
+      "green_coverage_pct": 14,
+      "park_area_per_capita": 3.5,
+      "pm25": 45,
+      "heat_risk": "rất cao"
+    },
+    "Đống Đa": {
+      "green_coverage_pct": 13,
+      "park_area_per_capita": 3.2,
+      "pm25": 46,
+      "heat_risk": "rất cao"
+    },
+    "Ba Đình": {
+      "green_coverage_pct": 18,
+      "park_area_per_capita": 5.5,
+      "pm25": 42,
+      "heat_risk": "cao"
+    },
+    "Hoàng Mai": {
+      "green_coverage_pct": 10,
+      "park_area_per_capita": 2.5,
+      "pm25": 52,
+      "heat_risk": "rất cao"
+    },
+    "Thanh Xuân": {
+      "green_coverage_pct": 15,
+      "park_area_per_capita": 4.0,
+      "pm25": 44,
+      "heat_risk": "cao"
+    },
+    "Long Biên": {
+      "green_coverage_pct": 12,
+      "park_area_per_capita": 3.0,
+      "pm25": 50,
+      "heat_risk": "cao"
+    },
+    "Cầu Giấy": {
+      "green_coverage_pct": 17,
+      "park_area_per_capita": 4.5,
+      "pm25": 40,
+      "heat_risk": "cao"
+    },
+    "Tây Hồ": {
+      "green_coverage_pct": 28,
+      "park_area_per_capita": 8.0,
+      "pm25": 35,
+      "heat_risk": "trung bình"
+    },
+    "Nam Từ Liêm": {
+      "green_coverage_pct": 20,
+      "park_area_per_capita": 5.0,
+      "pm25": 38,
+      "heat_risk": "trung bình"
+    },
+    "Bắc Từ Liêm": {
+      "green_coverage_pct": 22,
+      "park_area_per_capita": 5.5,
+      "pm25": 36,
+      "heat_risk": "trung bình"
+    },
+    "Hà Đông": {
+      "green_coverage_pct": 19,
+      "park_area_per_capita": 4.8,
+      "pm25": 41,
+      "heat_risk": "cao"
+    },
+    "Sóc Sơn": {
+      "green_coverage_pct": 32,
+      "park_area_per_capita": 7.0,
+      "pm25": 32,
+      "heat_risk": "thấp"
+    },
+    "Đông Anh": {
+      "green_coverage_pct": 26,
+      "park_area_per_capita": 6.0,
+      "pm25": 34,
+      "heat_risk": "thấp"
+    },
+    "Gia Lâm": {
+      "green_coverage_pct": 24,
+      "park_area_per_capita": 5.8,
+      "pm25": 37,
+      "heat_risk": "thấp"
+    }
+  },
+  "zones": [
+    {
+      "id": "TH-TAYHO-HO",
+      "name": "Bờ Hồ Tây — Quảng An",
+      "district": "Tây Hồ",
+      "ward": "Quảng An",
+      "zone_type": "green_anchor",
+      "green_coverage_pct": 38,
+      "heat_risk": "thấp",
+      "area_ha": 180,
+      "notes": "Vùng đệm hồ lớn — giữ nguyên cây, hạn chế cao ốc che gió",
+      "development": {
+        "priority": "bảo vệ",
+        "allowed": [
+          "công viên",
+          "đường dạo bộ",
+          "cây bóng mát",
+          "quán ven hồ thấp tầng"
+        ],
+        "avoid": [
+          "cao ốc >15 tầng sát hồ",
+          "bãi đỗ cứng hóa"
+        ],
+        "cooling": [
+          "duy trì mặt nước",
+          "cây lá rộng",
+          "không san lấp ốc đảo"
+        ]
+      }
+    },
+    {
+      "id": "TH-TAYHO-XUANLA",
+      "name": "Khu Xuân La — ven sông",
+      "district": "Tây Hồ",
+      "ward": "Xuân La",
+      "zone_type": "green_corridor",
+      "green_coverage_pct": 30,
+      "heat_risk": "thấp",
+      "area_ha": 95,
+      "notes": "Hành lang xanh dọc sông",
+      "development": {
+        "priority": "mở rộng xanh",
+        "allowed": [
+          "cây hai hàng ven đường",
+          "xe đạp",
+          "vườn cộng đồng"
+        ],
+        "avoid": [
+          "mặt bằng bê tông liền kề"
+        ],
+        "cooling": [
+          "hành lang gió từ sông",
+          "mái xanh tòa nhà hiện hữu"
+        ]
+      }
+    },
+    {
+      "id": "BD-THULE",
+      "name": "Công viên Thủ Lệ — Ba Đình",
+      "district": "Ba Đình",
+      "ward": "Ngọc Khánh",
+      "zone_type": "green_anchor",
+      "green_coverage_pct": 42,
+      "heat_risk": "thấp",
+      "area_ha": 45,
+      "notes": "Phổi xanh trung tâm — không cắt giảm diện tích cây",
+      "development": {
+        "priority": "bảo vệ",
+        "allowed": [
+          "cải tạo cảnh quan",
+          "tưới thông minh",
+          "ánh sáng LED thấp nhiệt"
+        ],
+        "avoid": [
+          "mở rộng bãi đỗ trong công viên",
+          "nhà kính sát cây"
+        ],
+        "cooling": [
+          "tăng cây tán rộng",
+          "ao điều hòa nhỏ"
+        ]
+      }
+    },
+    {
+      "id": "HK-PHOCO",
+      "name": "Phố cổ Hoàn Kiếm",
+      "district": "Hoàn Kiếm",
+      "ward": "Hàng Bạc",
+      "zone_type": "heat_hotspot",
+      "green_coverage_pct": 6,
+      "heat_risk": "rất cao",
+      "area_ha": 120,
+      "notes": "Nhiệt đảo nghiêm trọng — mái tôn, ít cây, hẹp ngõ",
+      "development": {
+        "priority": "phủ xanh khẩn",
+        "allowed": [
+          "cây pot ngõ",
+          "mái xanh",
+          "sơn phản quang mái",
+          "quạt công cộng"
+        ],
+        "avoid": [
+          "cao ốc mới",
+          "mở rộng đường ô tô",
+          "bãi đỗ ngầm hóa đất"
+        ],
+        "cooling": [
+          "mái xanh 70% nhà",
+          "cây leo tường",
+          "lối thông gió ngõ"
+        ]
+      }
+    },
+    {
+      "id": "HK-HOANKIEM",
+      "name": "Ven Hồ Hoàn Kiếm",
+      "district": "Hoàn Kiếm",
+      "ward": "Hàng Trống",
+      "zone_type": "green_corridor",
+      "green_coverage_pct": 22,
+      "heat_risk": "trung bình",
+      "area_ha": 55,
+      "notes": "Vành đai xanh quanh hồ — cần nối với phố cổ",
+      "development": {
+        "priority": "mở rộng xanh",
+        "allowed": [
+          "cây ven hồ",
+          "ghế bóng mát",
+          "đi bộ"
+        ],
+        "avoid": [
+          "quảng cáo LED lớn",
+          "lấn chiếm hồ"
+        ],
+        "cooling": [
+          "phản quang mặt đường",
+          "tưới cây ban ngày"
+        ]
+      }
+    },
+    {
+      "id": "DD-KIMLIEN",
+      "name": "Khu Kim Liên — Đống Đa",
+      "district": "Đống Đa",
+      "ward": "Kim Liên",
+      "zone_type": "heat_hotspot",
+      "green_coverage_pct": 37.5,
+      "heat_risk": "trung bình",
+      "area_ha": 80,
+      "notes": "Mật độ cao, ít công viên",
+      "development": {
+        "priority": "phủ xanh khẩn",
+        "allowed": [
+          "công viên pocket",
+          "trường học mở cây",
+          "mái xanh"
+        ],
+        "avoid": [
+          "chung cư thêm không cây",
+          "bãi xe trên mặt đất"
+        ],
+        "cooling": [
+          "1 công viên mini/500m",
+          "cây 2 tầng ven đường"
+        ]
+      }
+    },
+    {
+      "id": "HBT-VINHHO",
+      "name": "Vinh Hưng — Hai Bà Trưng",
+      "district": "Hai Bà Trưng",
+      "ward": "Vĩnh Hưng",
+      "zone_type": "development_cool",
+      "green_coverage_pct": 12,
+      "heat_risk": "cao",
+      "area_ha": 150,
+      "notes": "Khu đang đô thị hóa — cơ hội quy hoạch xanh từ đầu",
+      "development": {
+        "priority": "xây mát",
+        "allowed": [
+          "nhà thấp tầng + cây",
+          "metro trên cao",
+          "công viên 7m²/người"
+        ],
+        "avoid": [
+          "khu phố kinh doanh kín",
+          "mái tôn"
+        ],
+        "cooling": [
+          "quy định 30% che phủ",
+          "giao thông xanh 40%",
+          "cây trước khi cấp GPXD"
+        ]
+      }
+    },
+    {
+      "id": "HM-LINHDAM",
+      "name": "Hồ Linh Đàm",
+      "district": "Hoàng Mai",
+      "ward": "Hoàng Liệt",
+      "zone_type": "green_anchor",
+      "green_coverage_pct": 35,
+      "heat_risk": "trung bình",
+      "area_ha": 70,
+      "notes": "Điểm xanh phía Nam — giảm nhiệt khu xung quanh",
+      "development": {
+        "priority": "bảo vệ",
+        "allowed": [
+          "cây ven hồ",
+          "đường chạy bộ"
+        ],
+        "avoid": [
+          "xây lấn hồ",
+          "nhà cao che gió"
+        ],
+        "cooling": [
+          "hành lang gió",
+          "không gian mở 200m quanh hồ"
+        ]
+      }
+    },
+    {
+      "id": "HM-YENSO",
+      "name": "Yên Sở — ven sông",
+      "district": "Hoàng Mai",
+      "ward": "Yên Sở",
+      "zone_type": "green_corridor",
+      "green_coverage_pct": 18,
+      "heat_risk": "cao",
+      "area_ha": 200,
+      "notes": "Cần nối hành lang xanh sông Hồng",
+      "development": {
+        "priority": "mở rộng xanh",
+        "allowed": [
+          "công viên ven sông",
+          "cây chắn bụi",
+          "đê xanh"
+        ],
+        "avoid": [
+          "kho bãi trần",
+          "nhà xưởng sát sông"
+        ],
+        "cooling": [
+          "vùng đệm 50m cây ven sông",
+          "mặt thoáng thấm"
+        ]
+      }
+    },
+    {
+      "id": "HM-VINHUNG",
+      "name": "Vĩnh Hưng — vành đai",
+      "district": "Hoàng Mai",
+      "ward": "Vĩnh Hưng",
+      "zone_type": "heat_hotspot",
+      "green_coverage_pct": 8,
+      "heat_risk": "rất cao",
+      "area_ha": 110,
+      "notes": "Giao thông vành đai — bụi + nhiệt cao",
+      "development": {
+        "priority": "phủ xanh khẩn",
+        "allowed": [
+          "cây chắn bụi 3 hàng",
+          "tường xanh",
+          "mái xanh nhà dân"
+        ],
+        "avoid": [
+          "mở rộng đường thêm làn xe"
+        ],
+        "cooling": [
+          "cây cao 8m ven đường",
+          "phủ xanh 25% trong 3 năm"
+        ]
+      }
+    },
+    {
+      "id": "CG-NGHITAM",
+      "name": "Hồ Nghĩa Tĩnh — Cầu Giấy",
+      "district": "Cầu Giấy",
+      "ward": "Nghĩa Tĩnh",
+      "zone_type": "green_anchor",
+      "green_coverage_pct": 32,
+      "heat_risk": "thấp",
+      "area_ha": 25,
+      "notes": "Phổi xanh khu văn phòng",
+      "development": {
+        "priority": "bảo vệ",
+        "allowed": [
+          "cải tạo công viên",
+          "wifi ngoài trời bóng cây"
+        ],
+        "avoid": [
+          "lấn hồ"
+        ],
+        "cooling": [
+          "giữ 80% cây hiện có"
+        ]
+      }
+    },
+    {
+      "id": "CG-MYĐINH",
+      "name": "Khu Mỹ Đình — Nam Từ Liêm",
+      "district": "Nam Từ Liêm",
+      "ward": "Mỹ Đình 1",
+      "zone_type": "development_cool",
+      "green_coverage_pct": 16,
+      "heat_risk": "cao",
+      "area_ha": 300,
+      "notes": "Kính cao ốc + ít cây — nhiệt đảo mới",
+      "development": {
+        "priority": "xây mát",
+        "allowed": [
+          "công viên trung tâm",
+          "làn xe đạp",
+          "mái xanh bắt buộc"
+        ],
+        "avoid": [
+          "sân thượng tôn",
+          "bãi đỗ trên mặt"
+        ],
+        "cooling": [
+          "30% che phủ trước 2030",
+          "cây 4 tầng mọi trục đường chính"
+        ]
+      }
+    },
+    {
+      "id": "BTL-CAUGIAY",
+      "name": "Cầu Diện — Bắc Từ Liêm",
+      "district": "Bắc Từ Liêm",
+      "ward": "Cầu Diện",
+      "zone_type": "development_cool",
+      "green_coverage_pct": 19,
+      "heat_risk": "trung bình",
+      "area_ha": 220,
+      "notes": "Đô thị mới — áp dụng quy chuẩn xanh ngay",
+      "development": {
+        "priority": "xây mát",
+        "allowed": [
+          "TOD + cây",
+          "trường học công viên",
+          "năng lượng mặt trời mái"
+        ],
+        "avoid": [
+          "siêu thị mái tôn đơn"
+        ],
+        "cooling": [
+          "chỉ tiêu 7m² công viên/người",
+          "hành lang xanh 20m"
+        ]
+      }
+    },
+    {
+      "id": "LB-LONGVIEN",
+      "name": "Ven sông Long Biên",
+      "district": "Long Biên",
+      "ward": "Bồ Đề",
+      "zone_type": "green_corridor",
+      "green_coverage_pct": 20,
+      "heat_risk": "cao",
+      "area_ha": 90,
+      "notes": "Đê sông — tiềm năng hành lang xanh dài",
+      "development": {
+        "priority": "mở rộng xanh",
+        "allowed": [
+          "cây ven sông",
+          "đường dạo",
+          "nông nghiệp đô thị"
+        ],
+        "avoid": [
+          "kho vật liệu trần"
+        ],
+        "cooling": [
+          "vùng đệm cây 30m",
+          "giảm bê tông ven đê"
+        ]
+      }
+    },
+    {
+      "id": "HD-VANQUAN",
+      "name": "Văn Quán — Hà Đông",
+      "district": "Hà Đông",
+      "ward": "Văn Quán",
+      "zone_type": "development_cool",
+      "green_coverage_pct": 17,
+      "heat_risk": "cao",
+      "area_ha": 180,
+      "notes": "Metro + đô thị mới — cần cây đồng bộ",
+      "development": {
+        "priority": "xây mát",
+        "allowed": [
+          "công viên metro",
+          "cây 2 hàng",
+          "nhà thấp tầng xanh"
+        ],
+        "avoid": [
+          "chợ mái tôn lớn"
+        ],
+        "cooling": [
+          "cây trước khi vận hành metro",
+          "mặt đường sáng màu"
+        ]
+      }
+    },
+    {
+      "id": "SS-NOIBAI",
+      "name": "Vùng đệm sân bay Nội Bài",
+      "district": "Sóc Sơn",
+      "ward": "Phú Minh",
+      "zone_type": "green_corridor",
+      "green_coverage_pct": 34,
+      "heat_risk": "thấp",
+      "area_ha": 500,
+      "notes": "Cây chắn tiếng ồn + bụi sân bay",
+      "development": {
+        "priority": "mở rộng xanh",
+        "allowed": [
+          "rừng cây chắn",
+          "nông nghiệp sin thái"
+        ],
+        "avoid": [
+          "khu công nghiệp hóa chất"
+        ],
+        "cooling": [
+          "vành đai cây 500m",
+          "không san lấp đồi"
+        ]
+      }
+    },
+    {
+      "id": "DA-VINHNGOC",
+      "name": "Vĩnh Ngọc — Đông Anh",
+      "district": "Đông Anh",
+      "ward": "Vĩnh Ngọc",
+      "zone_type": "green_corridor",
+      "green_coverage_pct": 28,
+      "heat_risk": "thấp",
+      "area_ha": 400,
+      "notes": "Hành lang sông Hồng phía Bắc",
+      "development": {
+        "priority": "mở rộng xanh",
+        "allowed": [
+          "cây ven sông",
+          "du lịch sinh thái thấp tầng"
+        ],
+        "avoid": [
+          "nhà máy nhiệt điện gần dân cư"
+        ],
+        "cooling": [
+          "giữ ruộng + cây xen kẽ"
+        ]
+      }
+    },
+    {
+      "id": "GL-VINHHUNG",
+      "name": "Ven sông Gia Lâm",
+      "district": "Gia Lâm",
+      "ward": "Vĩnh Hưng",
+      "zone_type": "development_cool",
+      "green_coverage_pct": 22,
+      "heat_risk": "trung bình",
+      "area_ha": 250,
+      "notes": "Đô thị vệ tinh phía Đông",
+      "development": {
+        "priority": "xây mát",
+        "allowed": [
+          "khu đô thị TOD",
+          "công viên trung tâm",
+          "cây ven sông"
+        ],
+        "avoid": [
+          "khu kho trần"
+        ],
+        "cooling": [
+          "30% che phủ",
+          "nối hành lang sông"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.gemini/
+scratch/
+extracted_code.txt
+.env
+.env*
+!*.pyd

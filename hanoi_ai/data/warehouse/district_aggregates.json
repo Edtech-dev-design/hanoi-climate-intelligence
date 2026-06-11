@@ -1,0 +1,152 @@
+{
+  "Hoàn Kiếm": {
+    "avg_pm25": 45.02,
+    "max_pm25": 60.12,
+    "min_pm25": 31.13,
+    "avg_uhi": 3.2,
+    "max_uhi": 4.72,
+    "avg_green": 12.01,
+    "avg_concrete": 74.98,
+    "avg_traffic": 69.99
+  },
+  "Ba Đình": {
+    "avg_pm25": 40.14,
+    "max_pm25": 54.27,
+    "min_pm25": 25.12,
+    "avg_uhi": 2.8,
+    "max_uhi": 4.23,
+    "avg_green": 16.02,
+    "avg_concrete": 65.0,
+    "avg_traffic": 59.93
+  },
+  "Đống Đa": {
+    "avg_pm25": 47.95,
+    "max_pm25": 62.74,
+    "min_pm25": 31.34,
+    "avg_uhi": 3.5,
+    "max_uhi": 4.85,
+    "avg_green": 11.0,
+    "avg_concrete": 81.97,
+    "avg_traffic": 75.01
+  },
+  "Hai Bà Trưng": {
+    "avg_pm25": 44.03,
+    "max_pm25": 57.92,
+    "min_pm25": 30.27,
+    "avg_uhi": 2.99,
+    "max_uhi": 4.41,
+    "avg_green": 13.99,
+    "avg_concrete": 70.0,
+    "avg_traffic": 65.09
+  },
+  "Tây Hồ": {
+    "avg_pm25": 31.94,
+    "max_pm25": 47.76,
+    "min_pm25": 16.62,
+    "avg_uhi": 1.81,
+    "max_uhi": 3.31,
+    "avg_green": 24.0,
+    "avg_concrete": 49.99,
+    "avg_traffic": 44.97
+  },
+  "Cầu Giấy": {
+    "avg_pm25": 38.03,
+    "max_pm25": 52.42,
+    "min_pm25": 22.54,
+    "avg_uhi": 2.6,
+    "max_uhi": 4.15,
+    "avg_green": 17.98,
+    "avg_concrete": 59.99,
+    "avg_traffic": 59.99
+  },
+  "Thanh Xuân": {
+    "avg_pm25": 45.9,
+    "max_pm25": 60.92,
+    "min_pm25": 32.41,
+    "avg_uhi": 3.09,
+    "max_uhi": 4.64,
+    "avg_green": 13.01,
+    "avg_concrete": 75.01,
+    "avg_traffic": 70.04
+  },
+  "Hoàng Mai": {
+    "avg_pm25": 35.1,
+    "max_pm25": 49.85,
+    "min_pm25": 20.28,
+    "avg_uhi": 2.21,
+    "max_uhi": 3.52,
+    "avg_green": 21.99,
+    "avg_concrete": 54.99,
+    "avg_traffic": 55.09
+  },
+  "Long Biên": {
+    "avg_pm25": 29.98,
+    "max_pm25": 45.54,
+    "min_pm25": 14.57,
+    "avg_uhi": 1.5,
+    "max_uhi": 3.07,
+    "avg_green": 28.0,
+    "avg_concrete": 45.02,
+    "avg_traffic": 50.02
+  },
+  "Hà Đông": {
+    "avg_pm25": 32.94,
+    "max_pm25": 48.88,
+    "min_pm25": 17.74,
+    "avg_uhi": 1.7,
+    "max_uhi": 3.35,
+    "avg_green": 19.98,
+    "avg_concrete": 49.99,
+    "avg_traffic": 49.98
+  },
+  "Nam Từ Liêm": {
+    "avg_pm25": 35.9,
+    "max_pm25": 49.29,
+    "min_pm25": 21.25,
+    "avg_uhi": 1.99,
+    "max_uhi": 3.52,
+    "avg_green": 17.03,
+    "avg_concrete": 57.98,
+    "avg_traffic": 54.97
+  },
+  "Bắc Từ Liêm": {
+    "avg_pm25": 33.96,
+    "max_pm25": 48.54,
+    "min_pm25": 19.99,
+    "avg_uhi": 1.91,
+    "max_uhi": 3.39,
+    "avg_green": 19.01,
+    "avg_concrete": 52.02,
+    "avg_traffic": 50.04
+  },
+  "Gia Lâm": {
+    "avg_pm25": 24.98,
+    "max_pm25": 39.8,
+    "min_pm25": 10.41,
+    "avg_uhi": 1.0,
+    "max_uhi": 2.44,
+    "avg_green": 32.01,
+    "avg_concrete": 35.01,
+    "avg_traffic": 35.08
+  },
+  "Đông Anh": {
+    "avg_pm25": 22.04,
+    "max_pm25": 35.94,
+    "min_pm25": 8.24,
+    "avg_uhi": 0.82,
+    "max_uhi": 2.23,
+    "avg_green": 35.0,
+    "avg_concrete": 30.02,
+    "avg_traffic": 30.03
+  },
+  "Sóc Sơn": {
+    "avg_pm25": 17.99,
+    "max_pm25": 31.95,
+    "min_pm25": 5.0,
+    "avg_uhi": 0.61,
+    "max_uhi": 2.06,
+    "avg_green": 45.0,
+    "avg_concrete": 20.01,
+    "avg_traffic": 24.97
+  }
+}

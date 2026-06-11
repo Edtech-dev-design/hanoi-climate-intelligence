@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hanoi Climate Intelligence - VNU Hanoi</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet.js Map (Local Assets) -->
+    <link rel="stylesheet" href="/static/leaflet/leaflet.css" />
+    <script src="/static/leaflet/leaflet.js"></script>
+
+    <!-- custom CSS -->
+    <link rel="stylesheet" href="/static/style.css?v=2.7">
+    <!-- favicon inline -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+    <!-- Chart.js (Local Asset) -->
+    <script src="/static/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="hero-container">
+            <div class="hero-content">
+                <div class="logo-area">
+                    <span class="vnu-badge">VNU HANOI</span>
+                    <h1 class="hero-title">HANOI CLIMATE INTELLIGENCE SYSTEM</h1>
+                </div>
+                <p class="hero-subtitle">Bản Đồ GIS & Mô Phỏng Cân Bằng Sinh Thái Đô Thị Lõi - Ngoại Thành</p>
+            </div>
+            <!-- AI STATUS BAR + API KEY INPUT -->
+            <div class="ai-status-bar" id="aiStatusBar">
+                <div class="ai-status-left">
+                    <span class="ai-status-dot" id="aiStatusDot"></span>
+                    <span class="ai-status-label">🤖 GEMINI 2.5 FLASH</span>
+                    <span class="ai-status-sep">|</span>
+                    <span class="ai-status-sdk">ai9 Bridge · google-genai v2.8</span>
+                </div>
+                <div class="ai-status-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span id="connectionBadge" class="connection-badge ai-online-badge">⚙️ NHẬP API KEY ĐỂ KẾT NỐI</span>
+                    <!-- API KEY INPUT -->
+                    <div style="display:flex;align-items:center;gap:6px;background:rgba(0,0,0,0.3);border:1px solid rgba(251,191,36,0.4);border-radius:8px;padding:4px 10px;">
+                        <span style="font-size:13px;color:#fbbf24;white-space:nowrap;">🔑 API KEY:</span>
+                        <input
+                            type="password"
+                            id="apiKey"
+                            placeholder="Dán key AIza... vào đây"
+                            style="background:transparent;border:none;outline:none;color:#e2e8f0;font-size:12px;width:200px;font-family:monospace;"
+                        />
+                        <button id="btnSaveKey" onclick="saveApiKey()" style="background:rgba(251,191,36,0.2);border:1px solid rgba(251,191,36,0.5);color:#fbbf24;padding:3px 8px;border-radius:5px;cursor:pointer;font-size:11px;">Lưu</button>
+                    </div>
+                    <span id="apiKeyStatus" style="font-size:11px;color:#94a3b8;"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-layout">
+            <!-- LEFT COLUMN: SIMULATOR & GIS MAP -->
+            <section class="left-panel">
+                <!-- GIS MAP & BỘ GIẢ LẬP -->
+                <div class="glass-card">
+                    <h3 class="panel-header" style="margin-top:0;">🗺️ GIS MAP & SIMULATOR</h3>
+                    
+                    <div class="control-group">
+                        <label for="districtSelect">📍 Chọn Quận/Huyện Đánh Giá:</label>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <select id="districtSelect" style="flex: 1.5; margin: 0;"></select>
+                            <label class="switch-container" style="display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; user-select: none; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); padding: 8px 12px; border-radius: 8px; transition: all 0.3s;" id="lblRealtimeSensor">
+                                <input type="checkbox" id="chkRealtimeSensor" style="display: none;" />
+                                <span id="switchIndicator" style="transition: transform 0.3s; display: inline-block;">📡</span>
+                                <span style="font-size: 0.8rem; font-weight: 700; color: #86efac; white-space: nowrap;" id="switchLabel">Cảm Biến Thực</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- GIS MAP CONTAINER -->
+                    <div id="map" style="margin-bottom: 15px;"></div>
+
+                    <div class="sliders-container">
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span>🌳 Phủ xanh (%)</span>
+                                <span class="slider-value" id="valGreen">15%</span>
+                            </div>
+                            <input type="range" id="slideGreen" min="0" max="70" value="15">
+                        </div>
+
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span>🏢 Bê tông hóa (%)</span>
+                                <span class="slider-value" id="valConcrete">60%</span>
+                            </div>
+                            <input type="range" id="slideConcrete" min="10" max="100" value="60">
+                        </div>
+
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span>👥 Mật độ dân số (người/km²)</span>
+                                <span class="slider-value" id="valDensity">8,500</span>
+                            </div>
+                            <input type="range" id="slideDensity" min="500" max="45000" step="500" value="8500">
+                        </div>
+
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span>🚗 Giao thông (0-100)</span>
+                                <span class="slider-value" id="valTraffic">50</span>
+                            </div>
+                            <input type="range" id="slideTraffic" min="10" max="100" value="50">
+                        </div>
+
+                        <div class="slider-item full-width">
+                            <div class="slider-header">
+                                <span>🌊 Khoảng cách nước (km)</span>
+                                <span class="slider-value" id="valWater">3.0</span>
+                            </div>
+                            <input type="range" id="slideWater" min="0.1" max="15.0" step="0.1" value="3.0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ML OUTPUT & SCENARIOS -->
+                <div class="glass-card">
+                    <h3 class="panel-header" style="margin-top:0;">📊 DỰ BÁO HỌC MÁY & KỊCH BẢN</h3>
+                    
+                    <div class="metrics-grid" style="grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                        <div class="metric-box" id="boxPm25">
+                            <div class="metric-label">Bụi PM2.5</div>
+                            <div class="metric-val" id="pm25Val">42.0</div>
+                            <div class="metric-sub">µg/m³ (WHO: 5)</div>
+                        </div>
+                        <div class="metric-box" id="boxUhi">
+                            <div class="metric-label">Đảo nhiệt UHI</div>
+                            <div class="metric-val" id="uhiVal">+2.50</div>
+                            <div class="metric-sub">°C (so ngoại ô)</div>
+                        </div>
+                        <div class="metric-box" id="boxEqi">
+                            <div class="metric-label">Chất lượng EQI</div>
+                            <div class="metric-val" id="eqiVal">65.2</div>
+                            <div class="metric-sub">Thang điểm / 100</div>
+                        </div>
+                        <div class="metric-box" id="boxMoran">
+                            <div class="metric-label">Phân cụm Moran</div>
+                            <div class="metric-val" id="moranVal">0.45</div>
+                            <div class="metric-sub">Địa không gian GeoAI</div>
+                        </div>
+                        <div class="metric-box" id="boxVent">
+                            <div class="metric-label">Thông gió UCL</div>
+                            <div class="metric-val" id="ventVal">0.65</div>
+                            <div class="metric-sub">Hệ số thông thoáng</div>
+                        </div>
+                        <div class="metric-box" id="boxLur">
+                            <div class="metric-label">Phơi nhiễm LUR</div>
+                            <div class="metric-val" id="lurVal">62.0</div>
+                            <div class="metric-sub">Thang điểm phơi nhiễm</div>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary btn-block" id="btnImpactAnalysis" style="margin-bottom: 20px;">
+                        ⚡ PHÂN TÍCH TÁC ĐỘNG (AI IMPACT)
+                    </button>
+
+                    <details class="scenario-details" style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px; margin-top: 10px;">
+                        <summary id="scenarioSummaryTitle" style="font-size: 0.85rem; color:#93c5fd; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;">
+                            <span>💾 Quản Lý Kịch Bản Quy Hoạch</span>
+                            <span class="accordion-icon" style="transition: transform 0.3s;">▼</span>
+                        </summary>
+                        <div style="padding-top: 12px;">
+                            <div class="save-scenario-form" style="margin-bottom: 10px;">
+                                <input type="text" id="scenarioNameInput" placeholder="Tên kịch bản mới..." />
+                                <button class="btn-primary" id="btnSaveScenario">Lưu</button>
+                            </div>
+                            
+                            <div class="saved-scenarios-section">
+                                <div id="savedScenariosList" class="scenarios-list" style="max-height: 120px;">
+                                    <p class="no-scenarios">Chưa lưu kịch bản nào.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: MULTI-TABS INTERACTIVE INTERFACE -->
+            <section class="right-panel">
+                <div class="tabs-container">
+                    <div class="tab-headers">
+                        <button class="tab-header active" data-tab="tabChat">🏛️ Cố Vấn AI & Báo Cáo</button>
+                        <button class="tab-header" data-tab="tabMultiAgent">🕵️ Hội Đồng Chuyên Gia</button>
+                        <button class="tab-header" data-tab="tabGenAI">🤖 AI Quy Hoạch & Thiết Kế</button>
+                        <button class="tab-header" data-tab="tabVisuals">📊 Chỉ Số Thực Chứng</button>
+                        <button class="tab-header" data-tab="tabEcosystem">🌳 Dịch Vụ Hệ Sinh Thái</button>
+                        <button class="tab-header" data-tab="tabDatabase">📂 Quản Lý Vùng Con</button>
+                        <button class="tab-header" data-tab="tabHealth">🏥 Sức Khỏe & Nhà Ở</button>
+                    </div>
+
+                    <div class="tab-contents">
+                        <!-- TAB 1: AI COCKPIT HUB -->
+                        <div class="tab-content active" id="tabChat">
+                            <div class="ai-hub-flex-container">
+                                <!-- CHATBOT SIDE -->
+                                <div class="ai-hub-chat-pane">
+                                    <h4 class="sub-panel-title">💬 Cố Vấn Quy Hoạch VNU</h4>
+                                    
+                                    <!-- 📡 LIVE VNU AI ADVISORY FEED -->
+                                    <div class="live-advisory-card" id="liveAdvisoryCard">
+                                        <span class="live-badge">📡 KHUYẾN NGHỊ AI THỰC THỜI (LIVE FEED)</span>
+                                        <ul id="liveAdvisoryList">
+                                            <li class="info">Đang thu thập dữ liệu mô phỏng và cập nhật khuyến nghị thực chứng...</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="shortcuts-grid" style="grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px;">
+                                        <button class="btn-outline" data-query="Hãy phân tích sâu ma trận rủi ro khí hậu hiện tại của quận (Sốc nhiệt đô thị và Lũ lụt cục bộ) dưới góc độ quy hoạch thực chứng và đề xuất giải pháp thích ứng cụ thể.">📊 Phân tích rủi ro</button>
+                                        <button class="btn-outline" data-query="Lập báo cáo đánh giá tác động môi trường và đề xuất quy hoạch thích ứng theo cấu trúc chuẩn ESG (Environment, Social, Governance) cho khu vực này.">🌍 Quy hoạch ESG</button>
+                                        <button class="btn-outline" data-query="Hãy đề xuất phương án chi tiết cải tạo mảng xanh, thiết lập các công viên túi (pocket parks) cho các vùng cụ thể của quận, đồng thời tính toán dự án ngân sách cần thiết dựa trên diện tích nâng cấp để đạt chỉ tiêu 30% cây xanh.">🌳 Đề xuất mảng xanh</button>
+                                        <button class="btn-outline" data-query="Tư vấn chi tiết về loại nhà, kết cấu kiến trúc, hệ thống thông gió và vật liệu xây dựng phù hợp để phòng tránh ô nhiễm khói bụi mịn PM2.5 cho khu vực nội thành (đô thị nén) và ngoại thành Hà Nội dựa trên các giao thức GeoAI.">🏠 Kết cấu nhà tránh khói bụi</button>
+                                    </div>
+
+                                    <div class="chat-box" id="chatBox" style="height: 330px;">
+                                        <!-- Welcome message -->
+                                        <div class="chat-message chat-assistant">
+                                            <div class="chat-meta">Chuyên gia AI (VNU Hanoi)</div>
+                                            <div class="chat-text">Xin chào! Tôi là Cố vấn Quy hoạch ĐHQGHN. Hãy đặt câu hỏi hoặc chọn các nút lệnh phân tích nhanh ở trên để bắt đầu lập báo cáo chính sách khí hậu.</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="chat-input-area">
+                                        <input type="text" id="chatInput" placeholder="Nhập câu hỏi quy hoạch thích ứng đô thị..." />
+                                        <button class="btn-primary" id="btnSend">Gửi</button>
+                                    </div>
+                                </div>
+
+                                <!-- REPORT / COMPARE PANE -->
+                                <div class="ai-hub-report-pane">
+                                    <h4 class="sub-panel-title">📄 Khung Báo Cáo & Đối Sánh AI</h4>
+                                    
+                                    <div class="report-controls-row">
+                                        <button class="btn-primary" id="btnGenerateReport">🚀 Xuất Báo Cáo ESG</button>
+                                        <button class="btn-primary" id="btnCompareScenarios" disabled>🚀 So Sánh Kịch Bản</button>
+                                    </div>
+
+                                    <div class="report-preview-container">
+                                        <!-- ESG Report Preview -->
+                                        <div id="esgReportPreviewWrapper">
+                                            <div class="report-preview-box" id="reportPreview" style="height: 330px;">
+                                                <p style="text-align: center; color:#64748b; font-style: italic; margin-top: 50px;">
+                                                    Nhấn "Xuất Báo Cáo ESG" hoặc chọn kịch bản để so sánh kịch bản hiển thị tại đây...
+                                                </p>
+                                            </div>
+                                            <div class="report-actions" id="reportActions" style="display: none;">
+                                                <button class="btn-outline btn-block" id="btnDownloadReport">📥 Tải Báo Cáo ESG (.md)</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Compare Results Preview -->
+                                        <div id="compareResults" style="display: none;" class="compare-results-box">
+                                            <div class="report-preview-box" id="compareReportContent" style="height: 330px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- TAB: MULTI-AGENT CLIMATE DEBATE PANEL -->
+                        <div class="tab-content" id="tabMultiAgent">
+                            <div class="glass-card" style="margin-bottom: 15px;">
+                                <h4 class="sub-panel-title" style="color: #10b981; font-family: var(--font-serif); font-size: 1.25rem;">🕵️ Hội Đồng Chuyên Gia Đa Tác Nhân (Multi-Agent Climate Panel)</h4>
+                                <p class="panel-desc" style="margin-bottom: 15px;">
+                                    Độc lập phản biện và tư vấn đa chiều dựa trên các mô phỏng môi trường và dữ liệu thực chứng của Đại học Quốc gia Hà Nội (VNU).
+                                </p>
+                                
+                                <div class="chat-input-area" style="margin-bottom: 20px;">
+                                    <input type="text" id="multiAgentInput" placeholder="Nhập chủ đề quy hoạch hoặc câu hỏi cần hội đồng chuyên gia phản biện..." style="flex-grow: 1;" />
+                                    <button class="btn-primary" id="btnRunDebate">🚀 Khởi chạy tranh luận khí hậu</button>
+                                </div>
+                            </div>
+                            
+                            <!-- 3 Expert columns -->
+                            <div class="agents-grid">
+                                <!-- Agent 1: Climate Scientist -->
+                                <div class="glass-card agent-card agent-scientist">
+                                    <div class="agent-header">
+                                        <div class="agent-avatar">🧬</div>
+                                        <div>
+                                            <h5 class="agent-name">VNU Climate Scientist</h5>
+                                            <span class="agent-role">Chuyên gia Vật lý Khí hậu</span>
+                                        </div>
+                                    </div>
+                                    <div class="agent-response" id="scientistResponse">
+                                        <p class="agent-placeholder">Đang đợi khởi chạy tranh luận...</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Agent 2: Urban Planner -->
+                                <div class="glass-card agent-card agent-planner">
+                                    <div class="agent-header">
+                                        <div class="agent-avatar">📐</div>
+                                        <div>
+                                            <h5 class="agent-name">VNU Urban Planner</h5>
+                                            <span class="agent-role">Kỹ sư Quy hoạch Đô thị</span>
+                                        </div>
+                                    </div>
+                                    <div class="agent-response" id="plannerResponse">
+                                        <p class="agent-placeholder">Đang đợi khởi chạy tranh luận...</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Agent 3: Policy Advisor -->
+                                <div class="glass-card agent-card agent-advisor">
+                                    <div class="agent-header">
+                                        <div class="agent-avatar">⚖️</div>
+                                        <div>
+                                            <h5 class="agent-name">VNU Policy Advisor</h5>
+                                            <span class="agent-role">Cố vấn Chính sách & ESG</span>
+                                        </div>
+                                    </div>
+                                    <div class="agent-response" id="advisorResponse">
+                                        <p class="agent-placeholder">Đang đợi khởi chạy tranh luận...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- TAB: GEN-AI SCENARIO PLANNER & GALLERY -->
+                        <div class="tab-content" id="tabGenAI">
+                            <div class="genai-layout-container" style="overflow-y: auto; max-height: 100%;">
+                                <!-- LEFT PANEL: SCENARIO GENERATOR -->
+                                <div class="genai-planner-pane">
+                                    <h4 class="sub-panel-title">🤖 Trình Tạo Kịch Bản Quy Hoạch Tự Động</h4>
+                                    <p class="panel-desc" style="margin-bottom:12px;">AI tạo sinh sẽ tự động tính toán bộ thông số quy hoạch tối ưu và thuyết minh báo cáo dựa trên mục tiêu định hướng.</p>
+                                    
+                                    <div class="genai-controls-row">
+                                        <div class="form-group" style="flex:1;">
+                                            <label for="genGoalSelect">🎯 Định hướng mục tiêu:</label>
+                                            <select id="genGoalSelect" style="width:100%; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:6px; color:white; padding:10px; font-family:var(--font-sans); font-size:0.9rem; outline:none; cursor:pointer;">
+                                                <option value="net_zero">Net-Zero Carbon (Khử Carbon đô thị)</option>
+                                                <option value="sponge_city">Sponge City (Đô thị bọt biển chống ngập)</option>
+                                                <option value="uhi_mitigation">UHI Mitigation (Giảm nhiệt đảo đô thị)</option>
+                                                <option value="green_equity">Green Equity (Cân bằng phủ xanh nội-ngoại thành)</option>
+                                                <option value="dust_mitigation">Kháng bụi mịn & Kết cấu nhà phù hợp (VNU GeoAI Guide)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group" style="margin-top:10px; margin-bottom:15px;">
+                                        <label for="genPromptInput" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:4px; display:block;">✍️ Yêu cầu bổ sung của nhà quy hoạch (Tùy chọn):</label>
+                                        <textarea id="genPromptInput" placeholder="Ví dụ: Cải tạo thêm nhiều pocket park dọc ven sông, ưu tiên giảm mật độ dân cư quận lõi..." rows="2" style="width:100%; resize:none; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:6px; color:white; padding:10px; font-family:var(--font-sans); font-size:0.9rem; outline:none;"></textarea>
+                                    </div>
+                                    
+                                    <button class="btn-primary btn-block" id="btnGenScenario" style="margin-bottom: 15px;">
+                                        🚀 AI PHÁT SINH KỊCH BẢN QUY HOẠCH
+                                    </button>
+                                    
+                                    <div class="genai-brief-box" id="genaiBriefContent">
+                                        <p style="text-align: center; color:#64748b; font-style: italic; margin-top: 60px;">
+                                            Chọn mục tiêu chiến lược và nhấp "AI Phát Sinh Kịch Bản" để nhận đề xuất quy hoạch...
+                                        </p>
+                                    </div>
+                                    
+                                    <div id="genaiActionsArea" style="display: none; margin-top:10px;">
+                                        <button class="btn-primary btn-block" id="btnApplyGenParameters">
+                                            📥 ÁP DỤNG LÊN BỘ GIẢ LẬP CỘT TRÁI
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- VNU HYBRID MATH OPTIMIZER -->
+                                <div class="genai-planner-pane" style="margin-top: 20px;">
+                                    <h4 class="sub-panel-title" style="color: #f97316; display: flex; align-items: center; gap: 8px;">⚙️ Hệ Thống Tối Ưu Hóa Toán Học (VNU Hybrid Math Optimizer)</h4>
+                                    <p class="panel-desc" style="margin-bottom:12px;">Động cơ C++ Hybrid chạy thuật toán tối ưu đa mục tiêu (PM2.5, UHI, ngân sách quy hoạch) với các ràng buộc địa bàn riêng biệt.</p>
+                                    
+                                    <div class="genai-controls-row">
+                                        <div class="form-group" style="flex:1;">
+                                            <label for="optTargetSelect">🎯 Mục tiêu tối ưu hóa:</label>
+                                            <select id="optTargetSelect" style="width:100%; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:6px; color:white; padding:10px; font-family:var(--font-sans); font-size:0.9rem; outline:none; cursor:pointer;">
+                                                <option value="health">Sức khỏe cộng đồng (WHO Limit PM2.5)</option>
+                                                <option value="net_zero">Phát thải ròng bằng không (Net-Zero Carbon)</option>
+                                                <option value="sponge_city">Hạ tầng đô thị bọt biển (Sponge City)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <button class="btn-primary btn-block" id="btnRunOptimization" style="margin-top: 15px; margin-bottom: 15px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border-color: #f97316;">
+                                        ⚙️ CHẠY TỐI ƯU HÓA TOÁN HỌC
+                                    </button>
+                                    
+                                    <div class="genai-brief-box" id="optResultContent" style="display:none; max-height:360px; overflow-y:auto;">
+                                        <!-- Will show optimization results dynamically -->
+                                    </div>
+                                </div>
+                                
+                                <!-- RIGHT PANEL: VISUAL GALLERY -->
+                                <div class="genai-gallery-pane">
+                                    <h4 class="sub-panel-title">🖼️ Phòng Trưng Bày Quy Hoạch Xanh VNU</h4>
+                                    <p class="panel-desc" style="margin-bottom:12px;">Các ý tưởng thiết kế không gian sinh thái thông minh của Hà Nội tương lai được mô hình hóa bằng AI.</p>
+                                    
+                                    <!-- Carousel slider -->
+                                    <div class="carousel-container">
+                                        <div class="carousel-slides" id="carouselSlides">
+                                            <!-- Slide 1 -->
+                                            <div class="carousel-slide active">
+                                                <img src="/static/images/hanoi_wind_corridor.png" alt="Hành lang gió xanh Hà Nội" class="carousel-img">
+                                                <div class="carousel-caption">
+                                                    <h5>Hành Lang Gió Xanh Đống Đa - Sông Hồng</h5>
+                                                    <p>Quy hoạch dải cây xanh liên tục đón gió mát từ sông Hồng vào khu vực lõi lịch sử, hạ nhiệt đảo UHI.</p>
+                                                </div>
+                                            </div>
+                                            <!-- Slide 2 -->
+                                            <div class="carousel-slide">
+                                                <img src="/static/images/hanoi_sponge_city.png" alt="Đô thị bọt biển Hà Đông" class="carousel-img">
+                                                <div class="carousel-caption">
+                                                    <h5>Đô Thị Bọt Biển Hà Đông</h5>
+                                                    <p>Thay thế vỉa hè bê tông bằng bề mặt tự thấm, hồ sinh học lọc nước mưa tích hợp giảm ngập cục bộ.</p>
+                                                </div>
+                                            </div>
+                                            <!-- Slide 3 -->
+                                            <div class="carousel-slide">
+                                                <img src="/static/images/hanoi_vertical_forests.png" alt="Vertical Forests Cầu Giấy" class="carousel-img">
+                                                <div class="carousel-caption">
+                                                    <h5>Tòa Nhà Rừng Thẳng Đứng Cầu Giấy</h5>
+                                                    <p>Kiến trúc xanh đa tầng tăng chỉ số bao phủ sinh thái GEI, lọc hạt bụi mịn PM2.5 ở tầm cao đô thị nén.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Controls -->
+                                        <button class="carousel-prev" id="btnCarouselPrev">❮</button>
+                                        <button class="carousel-next" id="btnCarouselNext">❯</button>
+                                        
+                                        <!-- Dots -->
+                                        <div class="carousel-dots" id="carouselDots">
+                                            <span class="carousel-dot active" data-slide="0"></span>
+                                            <span class="carousel-dot" data-slide="1"></span>
+                                            <span class="carousel-dot" data-slide="2"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: INDICATORS GRID -->
+                        <div class="tab-content" id="tabVisuals">
+                            <div class="tab-scroll-wrapper">
+                            <div class="indicators-grid-2x2">
+                                <!-- CARD 1: CRI & GEI -->
+                                <div class="glass-card indicator-card">
+                                    <h4 class="visual-title">🎯 NĂNG LỰC THÍCH ỨNG & CÔNG BẰNG XANH</h4>
+                                    <div class="cri-gei-container">
+                                        <div class="cri-section">
+                                            <div class="gauge-wrapper">
+                                                <div class="gauge-ring">
+                                                    <div class="gauge-fill" id="criFill"></div>
+                                                    <div class="gauge-cover">
+                                                        <span id="criGaugeVal">55.0</span>
+                                                        <span class="gauge-unit">/ 100</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <span class="card-caption-lbl">Chỉ số thích ứng CRI</span>
+                                        </div>
+                                        <div class="gei-section">
+                                            <div class="equity-gauge-container">
+                                                <div class="equity-progress-bar">
+                                                    <div class="equity-progress-fill" id="equityFill" style="width: 60%;"></div>
+                                                </div>
+                                                <div class="equity-status">
+                                                    <span>Cân đối Nội-Ngoại (GEI):</span>
+                                                    <span id="equityVal" style="font-weight: 800; color:#f97316;">60.0%</span>
+                                                </div>
+                                            </div>
+                                            <p class="chart-caption" style="text-align: left; margin-top: 10px;">
+                                                💡 <b>GEI:</b> Cân đối mảng xanh nội đô so với ngoại ô (benchmark: 35%).
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- CARD 2: UN SDGs RADAR CHART -->
+                                <div class="glass-card indicator-card">
+                                    <h4 class="visual-title">🏛️ KIỂM TOÁN CHUẨN UN SDGs FRAMEWORK</h4>
+                                    <div class="chart-container">
+                                        <canvas id="sdgRadarChart"></canvas>
+                                    </div>
+                                    <p class="chart-caption" style="margin-top: 5px;">
+                                        💡 <b>SDGs:</b> Sự tương thích quy hoạch với 5 Mục tiêu Bền vững LHQ.
+                                    </p>
+                                </div>
+
+                                <!-- CARD 3: IPCC RISK MATRIX -->
+                                <div class="glass-card indicator-card">
+                                    <h4 class="visual-title">⚠️ MA TRẬN RỦI RO ĐÔ THỊ 5x5 (IPCC)</h4>
+                                    <div class="ipcc-matrix-container">
+                                        <div class="ipcc-y-label">Khả năng xảy ra ➔</div>
+                                        <div class="ipcc-matrix-wrapper">
+                                            <div class="ipcc-grid" id="ipccGrid">
+                                                <!-- Grid elements generated dynamically -->
+                                            </div>
+                                        </div>
+                                        <div class="ipcc-x-label">Mức độ tác động ➔</div>
+                                    </div>
+                                    <div class="risk-details">
+                                        <div class="risk-indicator"><span class="risk-dot heat-dot">▲</span> <b>Nhiệt:</b> <span id="lblHeatRisk">Trung bình</span></div>
+                                        <div class="risk-indicator"><span class="risk-dot flood-dot">●</span> <b>Lũ lụt:</b> <span id="lblFloodRisk">Trung bình</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- CARD 4: FORMULAS -->
+                                <div class="glass-card indicator-card">
+                                    <h4 class="visual-title">📖 CƠ SỞ KHOA HỌC & CÔNG THỨC</h4>
+                                    <div class="math-formulas" style="margin-top: 10px;">
+                                        <div class="formula-item">
+                                            $$\text{EQI} = 100 - \left( 0.4 \times \text{PM}_{2.5} + 0.3 \times \text{UHI} \times 16.6 + 0.3 \times (100 - \text{Green}) \right)$$
+                                        </div>
+                                        <div class="formula-item">
+                                            $$\text{SDG}_{11} = 0.5 \times \text{Score}_{\text{Green}} + 0.5 \times \text{Score}_{\text{Concrete}}$$
+                                        </div>
+                                        <div class="formula-item">
+                                            $$\text{CRI} = 0.3 \cdot \text{SDG}_{11} + 0.2 \cdot \text{SDG}_{13} + 0.2 \cdot \text{SDG}_{3} + 0.15 \cdot \text{SDG}_{6} + 0.15 \cdot \text{SDG}_{15}$$
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- HISTORICAL BIG DATA COMPARISON -->
+                                <div class="glass-card" style="margin-top: 15px; grid-column: span 2;">
+                                    <h4 class="visual-title">📊 ĐỐI CHIẾU DỮ LIỆU LỚN LỊCH SỬ 5 NĂM (VNU HISTORICAL BIG DATA ARCHIVE)</h4>
+                                    <p class="panel-desc" style="margin-bottom: 12px;">So sánh các thông số kịch bản hiện tại với dữ liệu lớn 5 năm qua thu thập từ mạng lưới cảm biến toàn Hà Nội.</p>
+                                    
+                                    <div class="bigdata-grid">
+                                        <div class="bigdata-item">
+                                            <span class="bigdata-label">Bụi PM2.5 trung bình 5 năm:</span>
+                                            <div class="bigdata-val-group">
+                                                <span class="bigdata-val" id="histPm25Val">42.0</span> <span class="bigdata-unit">µg/m³</span>
+                                            </div>
+                                        </div>
+                                        <div class="bigdata-item">
+                                            <span class="bigdata-label">Chênh lệch PM2.5 kịch bản:</span>
+                                            <div class="bigdata-val-group">
+                                                <span class="bigdata-val" id="histPm25DiffVal">-10.5%</span>
+                                            </div>
+                                        </div>
+                                        <div class="bigdata-item">
+                                            <span class="bigdata-label">Đảo nhiệt UHI trung bình 5 năm:</span>
+                                            <div class="bigdata-val-group">
+                                                <span class="bigdata-val" id="histUhiVal">+2.50</span> <span class="bigdata-unit">°C</span>
+                                            </div>
+                                        </div>
+                                        <div class="bigdata-item">
+                                            <span class="bigdata-label">Chênh lệch UHI kịch bản:</span>
+                                            <div class="bigdata-val-group">
+                                                <span class="bigdata-val" id="histUhiDiffVal">-5.2%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- GLOBAL SATELLITE & WEATHER TELEMETRY -->
+                                <div class="glass-card" style="margin-top: 15px; grid-column: span 2; border-color: rgba(56, 189, 248, 0.3);">
+                                    <h4 class="visual-title" style="color: #f97316; display: flex; align-items: center; gap: 8px;">📡 MẠNG LƯỚI VỆ TINH TOÀN CẦU & THỜI TIẾT QUỐC TẾ (COPERNICUS, LANDSAT, WMO)</h4>
+                                    <p class="panel-desc" style="margin-bottom: 12px;">Dữ liệu khí hậu đồng bộ trực tiếp từ Vệ tinh Copernicus Sentinel-5P, Landsat-9 và Tổ chức Khí tượng Thế giới WMO.</p>
+                                    
+                                    <div class="bigdata-grid" style="grid-template-columns: repeat(3, 1fr);">
+                                        <div class="bigdata-item" style="border-color: rgba(56, 189, 248, 0.15);">
+                                            <span class="bigdata-label">Copernicus Aerosol Index (Sol khí):</span>
+                                            <div class="bigdata-val-group">
+                                                <span class="bigdata-val" id="satAerosolVal" style="color: #f97316;">1.20</span>
+                                            </div>
+                                        </div>
+                                        <div class="bigdata-item" style="border-color: rgba(56, 189, 248, 0.15);">
+                                            <span class="bigdata-label">Landsat LST Anomaly (Nhiệt độ đất):</span>
+                                            <div class="bigdata-val-group">
+                                                <span class="bigdata-val" id="satLstVal" style="color: #f97316;">+2.50</span> <span class="bigdata-unit">°C</span>
+                                            </div>
+                                        </div>
+                                        <div class="bigdata-item" style="border-color: rgba(56, 189, 248, 0.15);">
+                                            <span class="bigdata-label">Dự báo lượng mưa 24h (WMO):</span>
+                                            <div class="bigdata-val-group">
+                                                <span class="bigdata-val" id="wmoPrecipVal" style="color: #f97316;">10.0</span> <span class="bigdata-unit">mm</span>
+                                            </div>
+                                        </div>
+                                        <div class="bigdata-item" style="border-color: rgba(56, 189, 248, 0.15);">
+                                            <span class="bigdata-label">Mật độ khí độc NO₂ Copernicus:</span>
+                                            <div class="bigdata-val-group" style="font-size: 0.72rem; font-weight: 700; color: #cbd5e1; font-family: 'Lora', serif;" id="satNo2Val">
+                                                8.5e-5 mol/m²
+                                            </div>
+                                        </div>
+                                        <div class="bigdata-item" style="border-color: rgba(56, 189, 248, 0.15);">
+                                            <span class="bigdata-label">Hệ số phản xạ Albedo (Landsat):</span>
+                                            <div class="bigdata-val-group">
+                                                <span class="bigdata-val" id="satAlbedoVal" style="color: #94a3b8;">0.25</span>
+                                            </div>
+                                        </div>
+                                        <div class="bigdata-item" style="border-color: rgba(56, 189, 248, 0.15);">
+                                            <span class="bigdata-label">Cảnh báo Thiên tai WMO:</span>
+                                            <div class="bigdata-val-group" style="font-size: 0.72rem; font-weight: 700; color: #10b981;" id="wmoAlertVal">
+                                                NORMAL
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            </div><!-- end tab-scroll-wrapper -->
+                        </div>
+
+                        <!-- TAB 3: ECOSYSTEM SERVICES -->
+                        <div class="tab-content" id="tabEcosystem">
+                            <div class="tab-scroll-wrapper">
+                            <div class="indicators-grid-2x2">
+                                <div class="glass-card indicator-card">
+                                    <h4 class="visual-title">🍃 LƯỢNG HÓA DỊCH VỤ SINH THÁI</h4>
+                                    <div class="eco-stat-box" style="margin-top: 15px;">
+                                        <div class="eco-stat-item">
+                                            <span class="eco-stat-label">🍃 Hấp thụ CO₂:</span>
+                                            <div>
+                                                <span class="eco-stat-val" id="ecoCo2">1,250</span>
+                                                <span class="eco-stat-unit">tấn/năm</span>
+                                            </div>
+                                        </div>
+                                        <div class="eco-stat-item">
+                                            <span class="eco-stat-label">🌧️ Lưu giữ nước mưa:</span>
+                                            <div>
+                                                <span class="eco-stat-val" id="ecoWater">225,000</span>
+                                                <span class="eco-stat-unit">m³/năm</span>
+                                            </div>
+                                        </div>
+                                        <div class="eco-stat-item">
+                                            <span class="eco-stat-label">⚡ Điện năng tiết kiệm:</span>
+                                            <div>
+                                                <span class="eco-stat-val" id="ecoEnergy">180</span>
+                                                <span class="eco-stat-unit">MWh/năm</span>
+                                            </div>
+                                        </div>
+                                        <div class="eco-stat-item">
+                                            <span class="eco-stat-label">🏥 Bảo vệ sức khỏe:</span>
+                                            <div>
+                                                <span class="eco-stat-val" id="ecoHealth">95.0</span>
+                                                <span class="eco-stat-unit">Triệu VNĐ/năm</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="glass-card indicator-card">
+                                    <h4 class="visual-title">💰 GIÁ TRỊ KINH TẾ QUY ĐỔI HẰNG NĂM</h4>
+                                    <div class="economic-valuation-box" style="margin-top: 30px;">
+                                        <span class="eco-val-title">ƯỚC TÍNH SROI XÃ HỘI TỔNG HỢP:</span>
+                                        <div class="eco-price-tag" style="margin-top: 10px;">
+                                            <span id="ecoEconomicVal">14.8</span>
+                                            <span class="currency">Tỷ VNĐ / năm</span>
+                                        </div>
+                                    </div>
+                                    <p class="chart-caption" style="text-align: left; margin-top: 15px;">
+                                        💡 Tính toán dựa trên phí thoát nước giảm thiểu, giảm lượng tiêu thụ điện điều hòa nội đô và chi phí bảo hiểm y tế hô hấp được giảm thiểu.
+                                    </p>
+                                </div>
+                            </div>
+                            </div><!-- end tab-scroll-wrapper -->
+                        </div>
+
+                        <!-- TAB 4: DATABASE & ZONES -->
+                        <div class="tab-content" id="tabDatabase">
+                            <div class="tab-scroll-wrapper">
+                            <div class="db-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 15px; flex-wrap: wrap;">
+                                <p class="tab-desc" style="margin: 0;">Danh sách các phân vùng quy hoạch con được tải động từ zones.json.</p>
+                                <button class="btn-primary" id="btnDistributeGreening" style="margin: 0; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                                    ⚡ Tự Động Phân Bổ Chỉ Tiêu Xanh Lên Vùng Con
+                                </button>
+                            </div>
+                            <div class="table-wrapper" style="max-height: 200px;">
+                                <table class="zones-table" id="zonesTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Mã vùng</th>
+                                            <th>Tên vùng quy hoạch</th>
+                                            <th>Phân loại</th>
+                                            <th>Cây xanh (%)</th>
+                                            <th>Nguy cơ nhiệt</th>
+                                            <th>Diện tích (ha)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="zonesTableBody">
+                                        <!-- Dynamically generated -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="db-forms-grid" style="margin-top: 15px;">
+                                <!-- Add Zone Form -->
+                                <div class="db-form-card">
+                                    <h4>➕ Thêm Vùng Quy Hoạch Mới</h4>
+                                    <form id="formAddZone">
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="addId">Mã vùng (id):</label>
+                                                <input type="text" id="addId" placeholder="VD: VD-HN-99" required />
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="addName">Tên vùng:</label>
+                                                <input type="text" id="addName" placeholder="VD: Công viên Yên Sở" required />
+                                            </div>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="addWard">Phường/Xã:</label>
+                                                <input type="text" id="addWard" placeholder="VD: Hoàng Liệt" required />
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="addType">Phân loại:</label>
+                                                <select id="addType" required>
+                                                    <option value="green_anchor">Vùng xanh lõi (bảo vệ)</option>
+                                                    <option value="green_corridor">Hành lang xanh</option>
+                                                    <option value="heat_hotspot">Điểm nóng (phủ xanh)</option>
+                                                    <option value="development_cool">Khu phát triển - xây mát</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="addGreen">Phủ xanh (%):</label>
+                                                <input type="number" id="addGreen" min="0" max="100" value="25" required />
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="addHeat">Nguy cơ nhiệt:</label>
+                                                <select id="addHeat" required>
+                                                    <option value="thấp">thấp</option>
+                                                    <option value="trung bình">trung bình</option>
+                                                    <option value="cao" selected>cao</option>
+                                                    <option value="rất cao">rất cao</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="addArea">Diện tích (ha):</label>
+                                                <input type="number" id="addArea" min="0.1" step="0.1" value="15.0" required />
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="addNotes">Định hướng quy hoạch:</label>
+                                            <textarea id="addNotes" placeholder="Ghi chú định hướng phát triển xây mát..." rows="2"></textarea>
+                                        </div>
+                                        <button type="submit" class="btn-primary btn-block">Lưu Vùng Quy Hoạch</button>
+                                    </form>
+                                </div>
+
+                                <!-- Delete Zone Form -->
+                                <div class="db-form-card">
+                                    <h4>❌ Xóa Vùng Quy Hoạch</h4>
+                                    <form id="formDeleteZone">
+                                        <div class="form-group">
+                                            <label for="deleteSelect">Chọn Vùng Quy Hoạch Cần Xóa:</label>
+                                            <select id="deleteSelect" required></select>
+                                        </div>
+                                        <button type="submit" class="btn-outline btn-block" style="border-color:#ef4444; color:#ef4444; margin-top:20px;">Xác Nhận Xóa Vùng</button>
+                                    </form>
+                                </div>
+                            </div>
+                            </div><!-- end tab-scroll-wrapper -->
+                        </div>
+
+                        <!-- TAB: HEALTH-BASED SELECTOR & TUBE-HOUSE RETROFIT -->
+                        <div class="tab-content" id="tabHealth">
+                            <div class="tab-scroll-wrapper">
+                            <div class="glass-card" style="margin-bottom: 15px;">
+                                <h4 class="sub-panel-title">🏥 TRỢ LÝ SỨC KHỎE ĐÔ THỊ & KIẾN TRÚC NHÀ ỐNG VNU</h4>
+                                <p class="panel-desc" style="margin-bottom: 15px;">
+                                    Đề xuất chọn vị trí sống và phương pháp cải tiến nhà ống thích ứng khí hậu Hà Nội dựa theo tiêu chí sức khỏe cá nhân và tiêu chuẩn của các tổ chức khí hậu quốc tế (WHO, IPCC, US EPA).
+                                </p>
+                                
+                                <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
+                                    <div class="form-group" style="flex: 1; min-width: 250px;">
+                                        <label for="healthProfileSelect" style="font-weight: 700; color: #86efac;">👤 Chọn Hồ Sơ Sức Khỏe Cá Nhân:</label>
+                                        <select id="healthProfileSelect" style="background:#08100e; border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 8px; color: white; padding: 12px; outline: none; cursor: pointer; width: 100%;">
+                                            <option value="respiratory">Hô hấp / Hen suyễn / Dị ứng</option>
+                                            <option value="cardiovascular">Tim mạch / Người cao tuổi</option>
+                                            <option value="pediatric">Trẻ em & Phụ nữ mang thai</option>
+                                            <option value="general_wellbeing">Người nhạy cảm khói bụi & Nhiệt đảo</option>
+                                        </select>
+                                    </div>
+                                    <div style="flex: 1.5; min-width: 300px; display: flex; flex-direction: column; justify-content: center; background: rgba(16, 185, 129, 0.05); padding: 15px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.15);">
+                                        <span style="font-size: 0.8rem; font-weight: 700; color: #a7f3d0; margin-bottom: 4px;">🌿 Tiêu chí Sức khỏe Quốc tế:</span>
+                                        <p style="font-size: 0.75rem; margin: 0; color: #cbd5e1; line-height: 1.4;" id="healthCriteriaDesc">
+                                            Theo hướng dẫn của <b>WHO 2021</b>, nồng độ PM2.5 năm trung bình không được vượt quá <b>5 µg/m³</b>. Người có bệnh hô hấp nhạy cảm đặc biệt với các cụm ô nhiễm tích lũy (Moran's I > 0.5) và hẻm phố thiếu thông gió.
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <div class="db-forms-grid" style="margin-bottom: 20px;">
+                                    <!-- Recommended Districts -->
+                                    <div class="db-form-card" style="background: rgba(16, 185, 129, 0.03); border-color: rgba(16, 185, 129, 0.15);">
+                                        <h4 style="color: #34d399; display: flex; align-items: center; gap: 8px;">✅ Vị Trí Khuyên Sống (Top 3)</h4>
+                                        <div id="healthBestDistricts" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                                            <!-- Dynamically filled -->
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Hotspot Warning -->
+                                    <div class="db-form-card" style="background: rgba(239, 68, 68, 0.03); border-color: rgba(239, 68, 68, 0.15);">
+                                        <h4 style="color: #ef4444; display: flex; align-items: center; gap: 8px;">⚠️ Điểm Cần Cải Thiện / Tránh</h4>
+                                        <div id="healthWorstDistricts" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                                            <!-- Dynamically filled -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- TUBE HOUSE ECO-RETROFIT GUIDELINE -->
+                            <div class="glass-card" style="margin-bottom: 15px;">
+                                <h4 class="sub-panel-title">🏠 HƯỚNG DẪN CẢI TẠO KIẾN TRÚC NHÀ ỐNG HÀ NỘI (VNU TUBE-HOUSE ECO-RETROFIT)</h4>
+                                <p class="panel-desc">Kiểu nhà ống dài và hẹp rất dễ tích tụ khí thải trong nhà và bị ô nhiễm bụi mịn bủa vây từ mặt phố. VNU đề xuất 3 giải pháp cải tiến kết cấu đạt chuẩn:</p>
+                                
+                                <div class="indicators-grid-2x2" style="grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 0;">
+                                    <div class="glass-card indicator-card" style="padding: 15px; background: rgba(255,255,255,0.01); border-color: rgba(255,255,255,0.05);">
+                                        <h5 style="color: #34d399; font-weight: 700; margin-bottom: 8px; font-family:var(--font-sans);">1. Giếng Trời Sinh Học (Eco-Lightwell)</h5>
+                                        <p style="font-size: 0.78rem; color: #cbd5e1; line-height: 1.4; margin: 0;">
+                                            Thiết kế giếng trời trung tâm tạo hiệu ứng ống khói (stack effect). Đáy giếng bố trí tiểu cảnh nước và thảm thực vật lọc sol khí (Sansevieria, Chlorophytum comosum) giúp lưu thông khí tươi tự nhiên từ mái xuống và hút khí tù ra ngoài.
+                                        </p>
+                                    </div>
+                                    <div class="glass-card indicator-card" style="padding: 15px; background: rgba(255,255,255,0.01); border-color: rgba(255,255,255,0.05);">
+                                        <h5 style="color: #34d399; font-weight: 700; margin-bottom: 8px; font-family:var(--font-sans);">2. Mặt Tiền Kép Thảm Xanh (Double-Skin Facade)</h5>
+                                        <p style="font-size: 0.78rem; color: #cbd5e1; line-height: 1.4; margin: 0;">
+                                            Tạo khoảng lùi logia 0.8m - 1.2m kết hợp mành thảm xanh dây leo (cúc tần Ấn Độ, cát đằng) ngoài mặt tiền. Lớp lá xanh hấp thụ và chặn tới 40% bụi mịn PM2.5 tầm thấp và giảm 3-5°C bức xạ nhiệt trực tiếp vào nhà ống hướng Tây.
+                                        </p>
+                                    </div>
+                                    <div class="glass-card indicator-card" style="padding: 15px; background: rgba(255,255,255,0.01); border-color: rgba(255,255,255,0.05);">
+                                        <h5 style="color: #34d399; font-weight: 700; margin-bottom: 8px; font-family:var(--font-sans);">3. Thông Gió Áp Lực Dương (Positive PIV)</h5>
+                                        <p style="font-size: 0.78rem; color: #cbd5e1; line-height: 1.4; margin: 0;">
+                                            Lắp đặt hệ thống thông gió PIV cơ khí ở giếng trời hoặc phía sau nhà ống kết hợp màng lọc HEPA cấp khí sạch vào nhà. Việc duy trì áp suất dương nhẹ giúp ngăn bụi mịn từ mặt đường rò rỉ qua các kẽ cửa sổ/cửa chính vào phòng ngủ.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SUSTAINABLE SOLUTIONS LIBRARY -->
+                            <div class="glass-card" style="margin-bottom: 0;">
+                                <h4 class="sub-panel-title">📖 THƯ VIỆN GIẢI PHÁP ĐÔ THỊ BỀN VỮNG CHUẨN QUỐC TẾ (VNU GREEN DESIGN CODE)</h4>
+                                <p class="panel-desc">Các giải pháp xây dựng bền vững, công thức lượng hóa và tiêu chí kỹ thuật được biên soạn theo chuẩn <b>IPCC, VGBC LOTUS và LEED</b>:</p>
+                                
+                                <div class="bigdata-grid">
+                                    <div class="bigdata-item">
+                                        <span class="bigdata-label">HỆ SỐ CHỐNG NÓNG MÁI (ALBEDO)</span>
+                                        <div class="bigdata-val-group" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                                            <span style="font-size: 0.8rem; color: #a7f3d0; font-weight: 700;">Tiêu chuẩn: SR >= 78</span>
+                                            <p style="font-size: 0.7rem; color: #94a3b8; margin: 0; line-height: 1.3;">
+                                                Sử dụng sơn phản quang nhiệt có hệ số Solar Reflectance cao giúp giảm tải điều hòa lên tới 20% (Theo khuyến nghị của <b>US Cool Roof Rating Council</b>).
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="bigdata-item">
+                                        <span class="bigdata-label">MÁI NHÀ XANH (ECO-ROOF)</span>
+                                        <div class="bigdata-val-group" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                                            <span style="font-size: 0.8rem; color: #a7f3d0; font-weight: 700;">Hệ số giữ nước: Cr = 0.5 - 0.7</span>
+                                            <p style="font-size: 0.7rem; color: #94a3b8; margin: 0; line-height: 1.3;">
+                                                Độ dày đất trồng tối thiểu 15cm giúp giữ lại 60% lưu lượng nước mưa đỉnh điểm, tránh quá tải cống ngầm gây ngập úng đô thị (Theo chuẩn <b>FLL Germany</b>).
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="bigdata-item">
+                                        <span class="bigdata-label">GẠCH KHÔNG NUNG (AAC)</span>
+                                        <div class="bigdata-val-group" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                                            <span style="font-size: 0.8rem; color: #a7f3d0; font-weight: 700;">Giảm CO₂: -45% so với gạch đất nung</span>
+                                            <p style="font-size: 0.7rem; color: #94a3b8; margin: 0; line-height: 1.3;">
+                                                Vật liệu bê tông khí chưng áp siêu nhẹ có khả năng cách nhiệt gấp 3 lần gạch đỏ nung, trực tiếp cắt giảm điện tiêu thụ (Khung đánh giá <b>LOTUS BIO-1</b>).
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="bigdata-item">
+                                        <span class="bigdata-label">HÀNH LANG GIÓ ĐÔ THỊ (WIND CORRIDOR)</span>
+                                        <div class="bigdata-val-group" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                                            <span style="font-size: 0.8rem; color: #a7f3d0; font-weight: 700;">Vận tốc thông gió: v >= 1.5 m/s</span>
+                                            <p style="font-size: 0.7rem; color: #94a3b8; margin: 0; line-height: 1.3;">
+                                                Xây dựng các khoảng lùi hành lang và dải cây xanh đón gió đối lưu từ sông ngòi giúp giảm nhiệt độ tích tụ đảo nhiệt UHI trung bình xuống 1.5°C.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            </div><!-- end tab-scroll-wrapper -->
+                        </div>
+                    </div><!-- end tab-contents -->
+                </div><!-- end tabs-container -->
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>🏛️ VNU Climate Planning Lab | Đại học Quốc gia Hà Nội</p>
+            <p class="footer-desc">Hệ thống phân tích thực chứng học máy kết hợp Hệ chuyên gia Đô thị Xanh Việt Nam.</p>
+        </footer>
+    </div>
+
+    <!-- MathJax for rendering Latex formulas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <!-- Custom JS -->
+    <script src="/static/main.js?v=3.0"></script>
+</body>
+</html>
